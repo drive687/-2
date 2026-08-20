@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#071018">
+  <title>给你的秘密信笺</title>
+
+  <!-- 行书字体，需要联网加载；离线时会自动使用本机字体 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap"
+    rel="stylesheet"
+  >
+
+  <style>
+    :root {
+      --night: #071018;
+      --wine: #76253e;
+      --wine-light: #bc6d7e;
+      --gold: #c9a87a;
+      --paper: #eadbbd;
+      --ink: #3d292b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      color: #fff;
+      background: var(--night);
+      font-family: Georgia, "Times New Roman", serif;
+      touch-action: none;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .scene {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .vignette {
+      position: absolute;
+      z-index: 90;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(
+          ellipse at center,
+          transparent 40%,
+          rgba(0, 0, 0, .16) 70%,
+          rgba(0, 0, 0, .68) 100%
+        );
+    }
+
+    .scene::after {
+      content: "";
+      position: absolute;
+      z-index: 89;
+      inset: 0;
+      pointer-events: none;
+      opacity: .1;
+      mix-blend-mode: screen;
+      background-image:
+        radial-gradient(circle, #fff 0 1px, transparent 1px),
+        radial-gradient(circle, #fff 0 1px, transparent 1px);
+      background-size: 7px 9px, 13px 15px;
+    }
+
+    /* =========================
+       第一页：多肉植物
+    ========================= */
+
+    .growth {
+      position: absolute;
+      z-index: 20;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 43%, #672b4b44, transparent 28%),
+        linear-gradient(145deg, #05070c, #17121d 53%, #06080d);
+      transition: 1.5s ease;
+    }
+
+    .growth::before,
+    .ocean::before,
+    .letter-screen::before {
+      content: "";
+      position: absolute;
+      inset: 20px;
+      border: 1px solid #c9a87a38;
+      pointer-events: none;
+    }
+
+    .growth.hide {
+      opacity: 0;
+      transform: translateY(-100%);
+      pointer-events: none;
+    }
+
+    .intro {
+      position: absolute;
+      top: 10%;
+      width: 100%;
+      padding: 0 20px;
+      color: #c4b2b9;
+      text-align: center;
+      font-size: 10px;
+      letter-spacing: .3em;
+    }
+
+    .intro strong {
+      display: block;
+      margin-bottom: 14px;
+      color: #ead7c5;
+      font-size: 21px;
+      font-weight: normal;
+      letter-spacing: .25em;
+    }
+
+    .plant-box {
+      position: relative;
+      width: min(220px, 62vw);
+      height: min(292px, 44vh);
+      min-height: 240px;
+    }
+
+    .ring {
+      position: absolute;
+      inset: 5px;
+      border: 1px solid #c9a87a4d;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .ring::before,
+    .ring::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -4px;
+      width: 7px;
+      height: 7px;
+      transform: translateX(-50%) rotate(45deg);
+      border: 1px solid var(--gold);
+      background: var(--night);
+    }
+
+    .ring::after {
+      top: auto;
+      bottom: -4px;
+    }
+
+    .plant-btn {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    .plant-btn svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .outline {
+      fill: #10121ccc;
+      stroke: var(--gold);
+      stroke-width: 1.5;
+      filter: drop-shadow(0 0 8px #872c4c88);
+      transition: .6s;
+    }
+
+    .fill {
+      fill: url(#leaf);
+      opacity: 0;
+      transition: .55s;
+    }
+
+    .potfill {
+      fill: url(#pot);
+      opacity: .08;
+      transition: .55s;
+    }
+
+    .plant-btn.filled .fill {
+      opacity: var(--fill, 0);
+    }
+
+    .plant-btn.filled .potfill {
+      opacity: calc(var(--fill, 0) * .85);
+    }
+
+    .plant-btn.bloom {
+      animation: plant-float 3s ease-in-out infinite;
+    }
+
+    .plant-btn.bloom .outline {
+      stroke: #f2d7af;
+      filter:
+        drop-shadow(0 0 9px #a33a5b)
+        drop-shadow(0 0 30px #a33a5b99);
+      animation: plant-pulse 1.7s infinite;
+    }
+
+    @keyframes plant-pulse {
+      50% {
+        filter:
+          drop-shadow(0 0 20px #ffe2bf)
+          drop-shadow(0 0 55px #9d3155);
+      }
+    }
+
+    @keyframes plant-float {
+      50% {
+        transform: translateY(-7px) scale(1.025);
+      }
+    }
+
+    .percent {
+      position: absolute;
+      bottom: 16%;
+      width: 100%;
+      color: #efdabb;
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: .18em;
+    }
+
+    .hint {
+      position: absolute;
+      bottom: 7%;
+      width: 100%;
+      padding: 0 20px;
+      color: #a99aa2;
+      text-align: center;
+      font-size: 10px;
+      letter-spacing: .18em;
+      line-height: 2;
+    }
+
+    .hint b {
+      display: block;
+      color: var(--wine-light);
+      font-size: 18px;
+      font-weight: normal;
+      letter-spacing: .08em;
+    }
+
+    /* =========================
+       第二页：海边
+    ========================= */
+
+    .ocean {
+      position: absolute;
+      z-index: 10;
+      inset: 0;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(100%);
+      background:
+        linear-gradient(
+          180deg,
+          #819da6 0%,
+          #b5c7c5 15%,
+          #dcc5ac 29%,
+          #86b1b1 34%,
+          #287388 43%,
+          #0d465e 61%,
+          #05253a 100%
+        );
+      transition: 1.6s cubic-bezier(.2, .75, .15, 1);
+    }
+
+    .ocean.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .horizon-glow {
+      position: absolute;
+      z-index: 1;
+      top: 31%;
+      left: 0;
+      width: 100%;
+      height: 14%;
+      background:
+        linear-gradient(
+          180deg,
+          transparent,
+          #f2d7b788 44%,
+          #73a8ac66 72%,
+          transparent
+        );
+      filter: blur(4px);
+    }
+
+    .horizon-line {
+      position: absolute;
+      z-index: 3;
+      top: 38.5%;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #e6d5bd, transparent);
+      box-shadow: 0 12px 35px #e5c6a166;
+    }
+
+    .sea-grain {
+      position: absolute;
+      z-index: 35;
+      inset: 0;
+      pointer-events: none;
+      opacity: .16;
+      mix-blend-mode: soft-light;
+      background-image:
+        radial-gradient(circle, #fff 0 1px, transparent 1px),
+        radial-gradient(circle, #062b3f 0 1px, transparent 1px);
+      background-size: 5px 7px, 9px 11px;
+    }
+
+    .sun {
+      position: absolute;
+      z-index: 4;
+      top: 13%;
+      left: 50%;
+      width: 82px;
+      height: 82px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 30%, #fff3d9, #f5c99e 62%, #d18d7d);
+      box-shadow:
+        0 0 18px 5px #fbd2aa99,
+        0 0 65px 23px #f1b58b55;
+    }
+
+    .sun-reflection {
+      position: absolute;
+      z-index: 4;
+      top: 37%;
+      left: 50%;
+      width: 150px;
+      height: 43%;
+      transform: translateX(-50%);
+      opacity: .62;
+      background:
+        repeating-linear-gradient(
+          180deg,
+          transparent 0 9px,
+          #f3d5ad 10px 13px,
+          transparent 14px 22px
+        );
+      filter: blur(3px);
+      clip-path: polygon(43% 0, 57% 0, 73% 100%, 27% 100%);
+    }
+
+    .cloud {
+      position: absolute;
+      z-index: 5;
+      height: 25px;
+      border-radius: 50%;
+      background: #fff0e544;
+      filter: blur(9px);
+      opacity: .55;
+      animation: cloud-move 34s linear infinite;
+    }
+
+    .cloud::before,
+    .cloud::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: inherit;
+    }
+
+    .cloud::before {
+      left: 24px;
+      bottom: 5px;
+      width: 80px;
+      height: 30px;
+    }
+
+    .cloud::after {
+      right: 25px;
+      bottom: 2px;
+      width: 105px;
+      height: 26px;
+    }
+
+    .cloud-a {
+      top: 21%;
+      left: -18%;
+      width: 210px;
+    }
+
+    .cloud-b {
+      top: 29%;
+      left: 56%;
+      width: 170px;
+      opacity: .3;
+      animation-duration: 44s;
+    }
+
+    .cloud-c {
+      top: 17%;
+      left: 30%;
+      width: 115px;
+      opacity: .22;
+      animation-duration: 50s;
+    }
+
+    @keyframes cloud-move {
+      from {
+        transform: translateX(0);
+      }
+
+      to {
+        transform: translateX(145vw);
+      }
+    }
+
+    /* 海鸥剪影 */
+
+    .gulls {
+      position: absolute;
+      z-index: 9;
+      top: 16%;
+      left: -42%;
+      width: 185%;
+      height: 180px;
+      animation: gull-flight 12s .8s cubic-bezier(.25, .65, .35, 1) forwards;
+    }
+
+    @keyframes gull-flight {
+      0% {
+        opacity: 0;
+        transform: translate(-5%, 45px);
+      }
+
+      12% {
+        opacity: .95;
+      }
+
+      100% {
+        opacity: .82;
+        transform: translate(76%, -18px);
+      }
+    }
+
+    .gull {
+      position: absolute;
+      display: block;
+      width: 44px;
+      height: 22px;
+      transform: scale(var(--gull-scale));
+    }
+
+    .gull::before,
+    .gull::after {
+      content: "";
+      position: absolute;
+      top: 9px;
+      width: 27px;
+      height: 11px;
+      border-top: 2px solid #17252a;
+      border-radius: 50%;
+    }
+
+    .gull::before {
+      right: 20px;
+      transform: rotate(17deg);
+      transform-origin: right center;
+    }
+
+    .gull::after {
+      left: 20px;
+      transform: rotate(-17deg);
+      transform-origin: left center;
+    }
+
+    .gull-1 {
+      top: 20%;
+      left: 14%;
+      --gull-scale: .58;
+    }
+
+    .gull-2 {
+      top: 45%;
+      left: 28%;
+      --gull-scale: .95;
+    }
+
+    .gull-3 {
+      top: 13%;
+      left: 42%;
+      --gull-scale: .48;
+    }
+
+    .gull-4 {
+      top: 36%;
+      left: 57%;
+      --gull-scale: .72;
+    }
+
+    .gull-5 {
+      top: 8%;
+      left: 71%;
+      --gull-scale: .55;
+    }
+
+    .gull-6 {
+      top: 53%;
+      left: 84%;
+      --gull-scale: .68;
+    }
+
+    /* 分层海浪 */
+
+    .sea-layer {
+      position: absolute;
+      z-index: 6;
+      left: -8%;
+      width: 116%;
+      border-radius: 48% 52% 0 0;
+      transform-origin: center top;
+    }
+
+    .sea-back {
+      top: 39%;
+      height: 24%;
+      opacity: .72;
+      background:
+        repeating-linear-gradient(
+          176deg,
+          transparent 0 13px,
+          #cae0d355 14px 16px,
+          transparent 17px 28px
+        ),
+        #397d8e99;
+      animation: sea-back-motion 12s ease-in-out infinite;
+    }
+
+    .sea-middle {
+      top: 49%;
+      height: 29%;
+      opacity: .9;
+      background:
+        repeating-linear-gradient(
+          173deg,
+          transparent 0 16px,
+          #b9d9d944 17px 19px,
+          transparent 20px 34px
+        ),
+        #165570;
+      animation: sea-middle-motion 9s ease-in-out infinite reverse;
+    }
+
+    .sea-front {
+      top: 66%;
+      height: 39%;
+      background:
+        repeating-linear-gradient(
+          169deg,
+          transparent 0 18px,
+          #d1e4dd33 19px 21px,
+          transparent 22px 39px
+        ),
+        linear-gradient(180deg, #0d425b, #041c31);
+      animation: sea-front-motion 10s ease-in-out infinite;
+    }
+
+    @keyframes sea-back-motion {
+      50% {
+        transform: translateX(3%) scaleY(1.08);
+      }
+    }
+
+    @keyframes sea-middle-motion {
+      50% {
+        transform: translateX(-4%) scaleY(1.1);
+      }
+    }
+
+    @keyframes sea-front-motion {
+      50% {
+        transform: translateX(2%) scaleY(1.06);
+      }
+    }
+
+    .foam {
+      position: absolute;
+      z-index: 12;
+      height: 12px;
+      border-radius: 50%;
+      opacity: .4;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          transparent 0 12px,
+          #e2eee7 13px 28px,
+          transparent 29px 45px
+        );
+      filter: blur(1px);
+      animation: foam-drift 7s ease-in-out infinite;
+    }
+
+    .foam-a {
+      top: 61%;
+      left: 4%;
+      width: 46%;
+    }
+
+    .foam-b {
+      top: 70%;
+      right: 3%;
+      width: 40%;
+      opacity: .26;
+      animation-delay: -2s;
+    }
+
+    .foam-c {
+      top: 79%;
+      left: 25%;
+      width: 53%;
+      opacity: .2;
+      animation-delay: -4s;
+    }
+
+    @keyframes foam-drift {
+      50% {
+        transform: translateX(16px) scaleX(1.15);
+      }
+    }
+
+    .title {
+      position: absolute;
+      z-index: 20;
+      top: 7%;
+      left: 0;
+      width: 100%;
+      padding: 0 16px;
+      color: #fff5e2cc;
+      text-align: center;
+      font-size: 10px;
+      letter-spacing: .32em;
+      text-shadow: 0 1px 12px #172d39aa;
+    }
+
+    .title span {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 15px;
+      letter-spacing: .5em;
+    }
+
+    .title small {
+      display: block;
+      font-size: 8px;
+      letter-spacing: .27em;
+      opacity: .72;
+    }
+
+    /* 信封 */
+
+    .envelope {
+      position: absolute;
+      z-index: 25;
+      top: 58%;
+      left: 50%;
+      width: min(310px, 78vw);
+      height: 195px;
+      cursor: grab;
+      transform: translateX(-50%) rotate(-3deg);
+      transition: transform .35s ease;
+      filter: drop-shadow(0 20px 18px #02131eaa);
+    }
+
+    .envelope.dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    .envelope .body {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border: 1px solid #bba783;
+      background:
+        linear-gradient(145deg, #eee0c4, #cbb995),
+        repeating-linear-gradient(0deg, #fff2 0 1px, transparent 1px 4px);
+      box-shadow: inset 0 0 25px #80654b55;
+    }
+
+    .envelope .body::before,
+    .envelope .body::after {
+      content: "";
+      position: absolute;
+      bottom: -70px;
+      width: 220px;
+      height: 220px;
+      border: 1px solid #907b6077;
+      transform: rotate(45deg);
+    }
+
+    .envelope .body::before {
+      left: -155px;
+    }
+
+    .envelope .body::after {
+      right: -155px;
+    }
+
+    .envelope .flap {
+      position: absolute;
+      z-index: 2;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 112px;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      background: linear-gradient(145deg, #f2e4c9, #c6b28e);
+      filter: drop-shadow(0 2px 2px #614d3b66);
+    }
+
+    .envelope .wax {
+      position: absolute;
+      z-index: 4;
+      top: 77px;
+      left: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      transform: translateX(-50%);
+      border: 2px solid #55182d;
+      border-radius: 50%;
+      color: #e1a0a9;
+      font-size: 18px;
+      background: radial-gradient(circle at 35% 30%, #9b3853, #5b1c35 70%);
+      box-shadow: 0 3px 5px #44203388;
+    }
+
+    .tip {
+      position: absolute;
+      z-index: 5;
+      right: 0;
+      bottom: -43px;
+      left: 0;
+      color: #fff6e1d0;
+      text-align: center;
+      font-size: 10px;
+      letter-spacing: .18em;
+      text-shadow: 0 2px 5px #031a28;
+    }
+
+    .tip span {
+      display: block;
+      margin-top: 3px;
+      color: #f1d1ad;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    /* =========================
+       第三页：信件
+    ========================= */
+
+    .letter-screen {
+      position: absolute;
+      z-index: 60;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+      padding: 30px 16px;
+      opacity: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 10%, #6d2b4a33, transparent 36%),
+        linear-gradient(145deg, #090c13, #1b111c 53%, #08090e);
+      transition: 1.2s ease;
+    }
+
+    .letter-screen.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .letter {
+      position: relative;
+      width: min(410px, 92vw);
+      max-height: 92dvh;
+      overflow-y: auto;
+      padding: 45px 30px 32px;
+      color: var(--ink);
+      background:
+        linear-gradient(130deg, #f1e4c9, var(--paper)),
+        repeating-linear-gradient(
+          0deg,
+          #fff2 0 1px,
+          transparent 1px 4px
+        );
+      box-shadow:
+        0 25px 45px #000a,
+        inset 0 0 35px #95734b33;
+      font-family:
+        "Ma Shan Zheng",
+        "STXingkai",
+        "华文行楷",
+        "KaiTi",
+        "楷体",
+        cursive;
+      transform: translateY(35px) rotate(-1deg);
+      transition: 1.1s cubic-bezier(.2, .75, .15, 1) .2s;
+    }
+
+    .letter-screen.show .letter {
+      transform: translateY(0) rotate(-1deg);
+    }
+
+    .letter::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid #96734d55;
+      pointer-events: none;
+    }
+
+    .letter-mark {
+      position: absolute;
+      top: 22px;
+      right: 28px;
+      color: var(--wine);
+      font-family: Georgia, serif;
+      font-size: 15px;
+    }
+
+    .mini {
+      position: absolute;
+      top: 18px;
+      left: 25px;
+      width: 54px;
+      height: 54px;
+    }
+
+    .mini i {
+      position: absolute;
+      width: 24px;
+      height: 12px;
+      border-radius: 100% 0 100% 0;
+      background: #758760;
+      transform: rotate(-35deg);
+      transform-origin: right bottom;
+    }
+
+    .mini .l1 {
+      top: 27px;
+      left: 7px;
+      transform: rotate(-52deg);
+    }
+
+    .mini .l2 {
+      top: 18px;
+      left: 19px;
+      transform: rotate(-15deg);
+    }
+
+    .mini .l3 {
+      top: 8px;
+      left: 29px;
+      transform: rotate(15deg);
+    }
+
+    .mini .l4 {
+      top: 32px;
+      left: 28px;
+      transform: rotate(38deg);
+    }
+
+    .letter h1 {
+      position: relative;
+      margin: 52px 0 3px;
+      color: #63364b;
+      text-align: center;
+      font-size: clamp(28px, 8vw, 38px);
+      font-weight: normal;
+      letter-spacing: .16em;
+    }
+
+    .letter-rule {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 0 28px;
+      color: #86536a;
+      font-size: 14px;
+      letter-spacing: .08em;
+    }
+
+    .letter-rule::before,
+    .letter-rule::after {
+      content: "";
+      width: 32px;
+      height: 1px;
+      background: #a87873;
+    }
+
+    .letter-rule b {
+      font-size: 12px;
+      font-weight: normal;
+    }
+
+    .letter p {
+      margin: 0 0 15px;
+      color: var(--ink);
+      font-size: 18px;
+      line-height: 1.85;
+      letter-spacing: .035em;
+      text-indent: 2em;
+    }
+
+    .letter .salutation {
+      margin-bottom: 17px;
+      text-indent: 0;
+    }
+
+    .letter .closing {
+      margin-top: 23px;
+      text-indent: 0;
+      line-height: 1.65;
+    }
+
+    .letter .signature {
+      margin-top: 17px;
+      padding-right: 4px;
+      color: #71374d;
+      text-align: right;
+      text-indent: 0;
+      font-size: 20px;
+      line-height: 1.7;
+    }
+
+    .restart {
+      position: absolute;
+      z-index: 95;
+      right: 22px;
+      bottom: 22px;
+      display: none;
+      border: 1px solid #d7b27f99;
+      padding: 8px 13px;
+      cursor: pointer;
+      color: #ead4b4;
+      background: #10121db8;
+      font-size: 11px;
+      letter-spacing: .1em;
+    }
+
+    .restart.show {
+      display: block;
+    }
+
+    /* =========================
+       手机适配
+    ========================= */
+
+    @media (max-width: 600px) {
+      .growth::before,
+      .ocean::before,
+      .letter-screen::before {
+        inset: 14px;
+      }
+
+      .intro {
+        top: 8%;
+      }
+
+      .intro strong {
+        font-size: 18px;
+      }
+
+      .plant-box {
+        width: min(220px, 62vw);
+        height: min(292px, 43vh);
+      }
+
+      .percent {
+        bottom: 15%;
+      }
+
+      .hint {
+        bottom: 6%;
+        font-size: 9px;
+      }
+
+      .title {
+        top: 6%;
+      }
+
+      .title span {
+        font-size: 13px;
+      }
+
+      .envelope {
+        top: 58%;
+        width: min(310px, 80vw);
+        height: 190px;
+      }
+
+      .letter-screen {
+        align-items: center;
+        padding: 18px 12px;
+      }
+
+      .letter {
+        width: min(410px, 94vw);
+        max-height: 94dvh;
+        padding: 38px 23px 28px;
+      }
+
+      .letter h1 {
+        margin-top: 53px;
+        font-size: 29px;
+      }
+
+      .letter-rule {
+        margin-bottom: 24px;
+        font-size: 13px;
+      }
+
+      .letter p {
+        margin-bottom: 12px;
+        font-size: 16px;
+        line-height: 1.8;
+      }
+
+      .letter .signature {
+        font-size: 18px;
+      }
+
+      .restart {
+        right: 16px;
+        bottom: 16px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .intro strong {
+        font-size: 16px;
+      }
+
+      .plant-box {
+        transform: scale(.9);
+      }
+
+      .envelope {
+        top: 59%;
+        transform: translateX(-50%) rotate(-3deg) scale(.9);
+      }
+
+      .letter {
+        padding-right: 19px;
+        padding-left: 19px;
+      }
+
+      .letter p {
+        font-size: 15px;
+        line-height: 1.75;
+      }
+
+      .letter h1 {
+        font-size: 26px;
+      }
+    }
+
+    @media (orientation: landscape) and (max-height: 520px) {
+      .intro {
+        top: 5%;
+      }
+
+      .plant-box {
+        height: 70vh;
+        transform: scale(.72);
+      }
+
+      .hint {
+        bottom: 3%;
+      }
+
+      .envelope {
+        top: 47%;
+        transform: translateX(-50%) rotate(-3deg) scale(.75);
+      }
+
+      .letter {
+        max-height: 88dvh;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="scene">
+
+    <!-- 第一页：点击多肉植物 -->
+    <section class="growth" id="growth">
+      <div class="intro">
+        <strong>给你的秘密信笺</strong>
+        A LITTLE LOVE LETTER
+      </div>
+
+      <div class="plant-box">
+        <div class="ring"></div>
+
+        <button class="plant-btn" id="plant" aria-label="点击让多肉植物生长">
+          <svg viewBox="0 0 220 292" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#d19b91"/>
+                <stop offset="48%" stop-color="#8f4964"/>
+                <stop offset="100%" stop-color="#3f1c3c"/>
+              </linearGradient>
+
+              <linearGradient id="pot" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ddb18d"/>
+                <stop offset="100%" stop-color="#602f4e"/>
+              </linearGradient>
+            </defs>
+
+            <!-- 花盆 -->
+            <path
+              class="potfill"
+              d="M70 216 L150 216 L140 263 Q110 278 80 263 Z"
+            />
+
+            <path
+              class="outline"
+              d="M70 216 L150 216 L140 263 Q110 278 80 263 Z"
+            />
+
+            <!-- 植物叶片 -->
+            <path
+              class="fill"
+              d="M110 218 C78 214 60 197 66 174 C71 156 91 153 110 174 Z"
+            />
+
+            <path
+              class="outline"
+              d="M110 218 C78 214 60 197 66 174 C71 156 91 153 110 174 Z"
+            />
+
+            <path
+              class="fill"
+              d="M108 218 C82 195 78 169 95 158 C110 149 124 164 118 188 Z"
+            />
+
+            <path
+              class="outline"
+              d="M108 218 C82 195 78 169 95 158 C110 149 124 164 118 188 Z"
+            />
+
+            <path
+              class="fill"
+              d="M112 218 C108 183 119 157 138 158 C156 160 160 181 142 199 Z"
+            />
+
+            <path
+              class="outline"
+              d="M112 218 C108 183 119 157 138 158 C156 160 160 181 142 199 Z"
+            />
+
+            <path
+              class="fill"
+              d="M108 217 C85 181 86 148 105 139 C124 131 135 154 123 181 Z"
+            />
+
+            <path
+              class="outline"
+              d="M108 217 C85 181 86 148 105 139 C124 131 135 154 123 181 Z"
+            />
+
+            <path
+              class="fill"
+              d="M114 216 C128 176 151 157 168 169 C182 179 171 201 147 210 Z"
+            />
+
+            <path
+              class="outline"
+              d="M114 216 C128 176 151 157 168 169 C182 179 171 201 147 210 Z"
+            />
+
+            <path
+              class="fill"
+              d="M106 217 C71 205 48 184 56 166 C64 148 90 153 111 180 Z"
+            />
+
+            <path
+              class="outline"
+              d="M106 217 C71 205 48 184 56 166 C64 148 90 153 111 180 Z"
+            />
+
+            <path
+              class="fill"
+              d="M114 215 C118 179 132 132 151 136 C171 140 166 170 142 196 Z"
+            />
+
+            <path
+              class="outline"
+              d="M114 215 C118 179 132 132 151 136 C171 140 166 170 142 196 Z"
+            />
+
+            <path
+              class="fill"
+              d="M109 214 C94 175 96 127 116 123 C137 119 143 150 126 184 Z"
+            />
+
+            <path
+              class="outline"
+              d="M109 214 C94 175 96 127 116 123 C137 119 143 150 126 184 Z"
+            />
+
+            <path
+              class="fill"
+              d="M112 215 C89 167 67 129 82 118 C98 105 119 131 125 172 Z"
+            />
+
+            <path
+              class="outline"
+              d="M112 215 C89 167 67 129 82 118 C98 105 119 131 125 172 Z"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <div class="percent">
+        <span id="percent">0</span>%
+      </div>
+
+      <div class="hint" id="hint">
+        点击这株植物，让它为你盛开
+        <b>✦</b>
+      </div>
+    </section>
+
+    <!-- 第二页：海边与信封 -->
+    <section class="ocean" id="ocean">
+      <div class="sea-grain"></div>
+      <div class="horizon-glow"></div>
+      <div class="horizon-line"></div>
+      <div class="sun"></div>
+      <div class="sun-reflection"></div>
+
+      <div class="cloud cloud-a"></div>
+      <div class="cloud cloud-b"></div>
+      <div class="cloud cloud-c"></div>
+
+      <!-- 海鸥剪影 -->
+      <div class="gulls" aria-hidden="true">
+        <i class="gull gull-1"></i>
+        <i class="gull gull-2"></i>
+        <i class="gull gull-3"></i>
+        <i class="gull gull-4"></i>
+        <i class="gull gull-5"></i>
+        <i class="gull gull-6"></i>
+      </div>
+
+      <!-- 海浪 -->
+      <div class="sea-layer sea-back"></div>
+      <div class="sea-layer sea-middle"></div>
+      <div class="sea-layer sea-front"></div>
+
+      <div class="foam foam-a"></div>
+      <div class="foam foam-b"></div>
+      <div class="foam foam-c"></div>
+
+      <div class="title">
+        <span>THE SEA</span>
+        <small>A KEEPS OUR SECRET</small>
+      </div>
+
+      <!-- 信封：手机上可以向上滑动，也可以直接点击 -->
+      <div class="envelope" id="envelope" role="button" tabindex="0">
+        <div class="body"></div>
+        <div class="flap"></div>
+        <div class="wax">♥</div>
+
+        <div class="tip">
+          向上滑动，开启秘密
+          <span>↑</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第三页：信件 -->
+    <section class="letter-screen" id="letterScreen">
+      <article class="letter">
+        <div class="letter-mark">✦</div>
+
+        <div class="mini">
+          <i class="leaf l1"></i>
+          <i class="leaf l2"></i>
+          <i class="leaf l3"></i>
+          <i class="leaf l4"></i>
+        </div>
+
+        <h1>致穗</h1>
+
+        <div class="letter-rule">
+          <span>见字如面</span>
+          <b>✦</b>
+          <span>观海相随</span>
+        </div>
+
+        <p class="salutation">穗：</p>
+
+        <p>
+          见字如面，观海相随。
+        </p>
+
+        <p>
+          你是否愿让我陪你走过这一片沙滩，走向海浪冲埋的潮印，留下目光的掠痕？
+        </p>
+
+        <p>
+          你的答案可否通过我的视线告诉我？
+        </p>
+
+        <p>
+          亲爱的，我很想你。
+        </p>
+
+        <p class="closing">
+          此致<br>
+          想念
+        </p>
+
+        <p class="signature">
+          落笔：向琛
+        </p>
+      </article>
+    </section>
+
+    <button class="restart" id="restart">重新开始</button>
+    <div class="vignette"></div>
+  </main>
+
+  <script>
+    const plant = document.getElementById("plant");
+    const percent = document.getElementById("percent");
+    const hint = document.getElementById("hint");
+    const growth = document.getElementById("growth");
+    const ocean = document.getElementById("ocean");
+    const envelope = document.getElementById("envelope");
+    const letterScreen = document.getElementById("letterScreen");
+    const restart = document.getElementById("restart");
+
+    let progress = 0;
+    let finished = false;
+    let dragging = false;
+    let startY = 0;
+
+    function growPlant(event) {
+      if (event) {
+        event.preventDefault();
+      }
+
+      if (finished) {
+        return;
+      }
+
+      progress = Math.min(100, progress + 20);
+
+      plant.style.setProperty("--fill", progress / 100);
+      plant.classList.add("filled");
+      percent.textContent = progress;
+
+      if (progress >= 100) {
+        finished = true;
+        plant.classList.add("bloom");
+        hint.innerHTML = "它已经为你盛开 <b>✦</b>";
+
+        setTimeout(() => {
+          growth.classList.add("hide");
+          ocean.classList.add("show");
+          restart.classList.add("show");
+        }, 1500);
+      }
+    }
+
+    function openLetter() {
+      if (!ocean.classList.contains("show")) {
+        return;
+      }
+
+      letterScreen.classList.add("show");
+    }
+
+    plant.addEventListener("click", growPlant);
+
+    envelope.addEventListener("click", openLetter);
+
+    envelope.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openLetter();
+      }
+    });
+
+    envelope.addEventListener("pointerdown", event => {
+      if (letterScreen.classList.contains("show")) {
+        return;
+      }
+
+      dragging = true;
+      startY = event.clientY;
+      envelope.classList.add("dragging");
+
+      if (envelope.setPointerCapture) {
+        envelope.setPointerCapture(event.pointerId);
+      }
+    });
+
+    envelope.addEventListener("pointermove", event => {
+      if (!dragging) {
+        return;
+      }
+
+      const distance = startY - event.clientY;
+      const offset = Math.max(-58, Math.min(10, -distance * .35));
+
+      envelope.style.transform =
+        `translate(-50%, ${offset}px) rotate(-3deg)`;
+    });
+
+    envelope.addEventListener("pointerup", event => {
+      if (!dragging) {
+        return;
+      }
+
+      const distance = startY - event.clientY;
+
+      dragging = false;
+      envelope.classList.remove("dragging");
+      envelope.style.transform = "";
+
+      if (distance > 45) {
+        openLetter();
+      }
+    });
+
+    envelope.addEventListener("pointercancel", () => {
+      dragging = false;
+      envelope.classList.remove("dragging");
+      envelope.style.transform = "";
+    });
+
+    document.addEventListener("wheel", event => {
+      if (event.deltaY > 20) {
+        openLetter();
+      }
+    }, {
+      passive: true
+    });
+
+    restart.addEventListener("click", () => {
+      window.location.reload();
+    });
+  </script>
+</body>
+</html>
